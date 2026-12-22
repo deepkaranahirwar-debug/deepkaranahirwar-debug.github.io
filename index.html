@@ -1,11 +1,149 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Deepu Website</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deepu Racing Game</title>
+
+<style>
+body {
+  margin: 0;
+  background: #080820;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+h1 {
+  color: cyan;
+}
+canvas {
+  background: #333;
+  border: 3px solid cyan;
+  width: 95%;
+  max-width: 400px;
+}
+button {
+  padding: 15px 30px;
+  margin: 8px;
+  background: cyan;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+}
+</style>
 </head>
-<body style="background:#080820;color:white;text-align:center;font-family:Arial;">
-<h1>WELCOME DEEPU ❤️</h1>
-<h2>My Official Website</h2>
-<p>Welcome to my world!</p>
-</body>
-</html>
+
+<body>
+
+<h1>🏎️ DEEPU RACING 🏎️</h1>
+<h3>Score: <span id="score">0</span></h3>
+
+<canvas id="game" width="350" height="550"></canvas>
+
+<br>
+
+<button onclick="move(-1)">⬅️ LEFT</button>
+<button onclick="move(1)">RIGHT ➡️</button>
+<br>
+<button onclick="startGame()">START / RESTART</button>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let car = {x:155, y:450, w:40, h:65};
+let traffic = [];
+let score = 0;
+let running = false;
+let roadLine = 0;
+let frame = 0;
+
+function move(direction) {
+ if(running) {
+  car.x += direction * 35;
+  car.x = Math.max(45, Math.min(265, car.x));
+ }
+}
+
+document.addEventListener("keydown", e => {
+ if(e.key === "ArrowLeft") move(-1);
+ if(e.key === "ArrowRight") move(1);
+});
+
+function startGame() {
+ car.x = 155;
+ traffic = [];
+ score = 0;
+ frame = 0;
+ roadLine = 0;
+ running = true;
+ document.getElementById("score").innerText = score;
+ requestAnimationFrame(loop);
+}
+
+function drawRoad() {
+ ctx.fillStyle = "#176b25";
+ ctx.fillRect(0,0,350,550);
+
+ ctx.fillStyle = "#333";
+ ctx.fillRect(35,0,280,550);
+
+ ctx.fillStyle = "white";
+
+ roadLine += 6;
+ if(roadLine > 80) roadLine = 0;
+
+ for(let y=-80; y<550; y+=80) {
+  ctx.fillRect(125,y+roadLine,6,40);
+  ctx.fillRect(220,y+roadLine,6,40);
+ }
+}
+
+function drawCar(x,y,color) {
+ ctx.fillStyle = color;
+ ctx.fillRect(x,y,40,65);
+
+ ctx.fillStyle = "#aeeaff";
+ ctx.fillRect(x+7,y+8,26,15);
+
+ ctx.fillStyle = "black";
+ ctx.fillRect(x+5,y+45,30,12);
+}
+
+function loop() {
+ if(!running) return;
+
+ frame++;
+
+ drawRoad();
+
+ if(frame % 65 === 0) {
+  traffic.push({
+   x: 50 + Math.floor(Math.random()*3)*95,
+   y: -70
+  });
+ }
+
+ traffic.forEach(t => {
+  t.y += 5;
+
+  drawCar(t.x,t.y,"red");
+
+  if(
+   car.x < t.x+40 &&
+   car.x+40 > t.x &&
+   car.y < t.y+65 &&
+   car.y+65 > t.y
+  ) {
+   running = false;
+  }
+ });
+
+ traffic = traffic.filter(t => t.y < 560);
+
+ drawCar(car.x,car.y,"cyan");
+
+ if(frame % 10 === 0 && running) {
+  score++;
+  document.getElementById("score").
